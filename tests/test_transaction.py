@@ -13,7 +13,7 @@ import pytest
 
 from release_ci.common import PublicationError, array, decode, string, table
 from release_ci.planner import plan
-from release_ci.publisher import Publisher
+from release_ci.publisher import PYPI_SETTLE_DELAYS, Publisher
 from tests.project import PROJECT, ROOT, write_project
 
 
@@ -453,6 +453,41 @@ def test_attestation_failure_and_incomplete_pypi_never_publish(
     remote.attestation_failure = True
     with pytest.raises(PublicationError, match="attestation"):
         publisher.finalize()
+    assert not remote.writes
+
+
+def test_finalize_waits_for_pypi_to_list_every_upload(
+    transaction: tuple[Publisher, Remote], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    publisher, remote = transaction
+    publisher.prepare()
+    uploaded = publisher.local_inputs()
+    first = next(iter(uploaded))
+    remote.pypi = {first: uploaded[first]}
+    slept: list[float] = []
+
+    def settle(seconds: float) -> None:
+        slept.append(seconds)
+        if len(slept) == 5:
+            remote.pypi = dict(uploaded)
+
+    monkeypatch.setattr("release_ci.publisher.time.sleep", settle)
+    publisher.finalize()
+    assert slept == list(PYPI_SETTLE_DELAYS[:5])
+    assert remote.writes[-1][remote.writes[-1].index("--method") + 1] == "PATCH"
+
+
+def test_incomplete_pypi_gives_up_after_the_settle_window(
+    transaction: tuple[Publisher, Remote], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    publisher, remote = transaction
+    slept: list[float] = []
+    monkeypatch.setattr("release_ci.publisher.time.sleep", slept.append)
+    publisher.prepare()
+    with pytest.raises(PublicationError, match="incomplete"):
+        publisher.finalize()
+    assert slept == list(PYPI_SETTLE_DELAYS)
+    assert 60 <= sum(PYPI_SETTLE_DELAYS) <= 180
     assert not remote.writes
 
 

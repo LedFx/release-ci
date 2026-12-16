@@ -29,6 +29,12 @@ from .config import Config, caller_workflow, parse_version
 from .oci import OCI
 from .targets import WheelPlan
 
+# PyPI's JSON API is served through a CDN, so a file uploaded seconds ago can be
+# missing from it for a minute or more (pyfastnoiselite-ledfx v0.0.10 failed a
+# 4-second wait). Wait about two minutes in all before calling an upload
+# incomplete; a conflicting filename or checksum still fails at once.
+PYPI_SETTLE_DELAYS = (2, 4, 8, 15, 15, 15, 15, 15, 15, 15)
+
 
 def fetch_pypi(project: str, version: str) -> object:
     request = Request(
@@ -206,7 +212,8 @@ class Publisher:
         return missing
 
     def verify_pypi(self, hashes: Hashes, *, complete: bool = False) -> bool:
-        for attempt in range(3 if complete else 1):
+        delays = PYPI_SETTLE_DELAYS if complete else ()
+        for attempt in range(len(delays) + 1):
             response = self.fetch(self.version)
             files = [] if response is None else array(table(response).get("urls"))
             found: set[str] = set()
@@ -226,8 +233,8 @@ class Publisher:
                 return True
             if not complete:
                 return False
-            if attempt < 2:
-                time.sleep(2)
+            if attempt < len(delays):
+                time.sleep(delays[attempt])
         raise PublicationError("PyPI distributions incomplete")
 
     def latest(self, release: Mapping[str, object]) -> bool:
