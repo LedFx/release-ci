@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.4](https://github.com/LedFx/release-ci/compare/v0.4.3...v0.4.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **publisher:** wait for PyPI to list every upload ([#42](https://github.com/LedFx/release-ci/issues/42)) ([b684339](https://github.com/LedFx/release-ci/commit/b684339462050bffd8285c626aeec428636bc437))
+
 ## [0.4.3](https://github.com/LedFx/release-ci/compare/v0.4.2...v0.4.3) (2026-12-16)
 
 
