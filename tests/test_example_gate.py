@@ -1,6 +1,7 @@
 """The example's "CI passed" lets nothing through but success."""
 
 import json
+import os
 import re
 import subprocess
 import textwrap
@@ -16,12 +17,13 @@ def gate(results: dict[str, str]) -> int:
     job = workflow.split("\n  ci-passed:\n", 1)[1].split("\n  publish-release:\n", 1)[0]
     assert "if: always()" in job
     assert "NEEDS: ${{ toJSON(needs) }}" in job
+    assert not re.search(r"(?m)^ +(- )?(continue-on-error|if): (?!always\(\)$)", job)
     script = re.search(r"(?m)^        run: \|\n((?:^          .*\n)+)", job)
     assert script is not None, "The gate decides in a script, not in an expression"
     needs = {name: {"result": result} for name, result in results.items()}
     return subprocess.run(
         ["bash", "-euo", "pipefail", "-c", textwrap.dedent(script.group(1))],
-        env={"PATH": "/usr/bin:/bin:/usr/local/bin", "NEEDS": json.dumps(needs)},
+        env={**os.environ, "NEEDS": json.dumps(needs)},
         capture_output=True,
         check=False,
     ).returncode
