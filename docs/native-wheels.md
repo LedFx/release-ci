@@ -41,7 +41,13 @@ runner = "macos-latest"
 
 Supported rows: Linux `x86_64`, `aarch64`, `armv7l`, `i686`; macOS `x86_64`, `arm64`; Windows `AMD64`, `ARM64`, `x86`. Architectures are case-sensitive cibuildwheel names. `native`, `auto`, universal2, PyPy, Android and iOS are outside this interface. A row selecting no identifiers fails; remove the row when removing its last supported Python version.
 
-The [complete ledfx-senders integration](../examples/planned-wheels/ci.yml), [full native configuration](../tests/fixtures/planning/ledfx-senders/pyproject.toml) and [regression guard](../examples/planned-wheels/test_shared_release.py) form one migration with the committed uv lock. Merge the pyproject edits and copy the guard to `ci/test_shared_release.py`. Replace `REVIEWED_SHARED_SHA` and `vNEXT_RELEASE` with the same reviewed 0.3 release SHA/version on every plan/release step, and preserve the existing `pypi` environment and scoped App credentials. The example retains release, lint, Rust, installed-wheel, sdist and aggregate gates. It takes uv and the checks from [mise](https://mise.jdx.dev), so it also needs `mise.toml` with a `check` task, `mise.lock` and `hk.pkl` ([how to write them](https://github.com/LedFx/.github#checks)). The privileged source checkout fetches pyproject explicitly; downloading only `.github` is insufficient.
+The [complete ledfx-senders integration](../examples/planned-wheels/ci.yml), [full native configuration](../tests/fixtures/planning/ledfx-senders/pyproject.toml) and [regression guard](../examples/planned-wheels/test_shared_release.py) form one migration with the committed uv lock. Merge the pyproject edits and copy the guard to `ci/test_shared_release.py`. Replace `REVIEWED_SHARED_SHA` and `vNEXT_RELEASE` with the same reviewed 0.3 release SHA/version on every plan/release step, and preserve the existing `pypi` environment and scoped App credentials. The example retains release, lint, Rust, installed-wheel, sdist and aggregate gates. The privileged source checkout fetches pyproject explicitly; downloading only `.github` is insufficient.
+
+The example takes uv and the checks from [mise](https://mise.jdx.dev), so it also needs three files:
+
+- `mise.toml`, with the tools and a `check` task ([an example](https://github.com/LedFx/.github/blob/main/mise.toml)).
+- `mise.lock`, with every platform that the lint job checks: `mise lock --platform linux-x64,linux-arm64,macos-arm64,macos-x64,windows-x64`.
+- `hk.pkl`, with [the shared checks](https://github.com/LedFx/.github#checks). They include no type check: a repository that has one adds it as a step, as [this repository's](../hk.pkl) does. If the step names a Python, set `UV_PYTHON` to the same one there, or steps that run at the same time replace each other's `.venv`.
 
 ## Make a support change
 
