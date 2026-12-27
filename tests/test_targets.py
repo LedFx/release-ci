@@ -130,9 +130,65 @@ def test_free_threaded_abi_does_not_cover_gil_target() -> None:
     )
 
 
+PY3_NONE_PYTHONS = ("311", "312", "313", "314", "314t", "315", "315t")
+
+
+def test_one_py3_none_wheel_per_platform_covers_every_python() -> None:
+    expected = selected(
+        *(
+            f"cp{python}-manylinux_{arch}"
+            for python in PY3_NONE_PYTHONS
+            for arch in ("x86_64", "aarch64")
+        )
+    )
+    wheels = {
+        "x86_64.whl": "py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64",
+        "aarch64.whl": "py3-none-manylinux_2_17_aarch64",
+    }
+    expected.coverage(wheels)
+    del wheels["aarch64.whl"]
+    with pytest.raises(PublicationError) as error:
+        expected.coverage(wheels)
+    assert str(error.value) == "Missing wheel targets: " + ", ".join(
+        f"cp{python}-manylinux_aarch64" for python in PY3_NONE_PYTHONS
+    )
+
+
 @pytest.mark.parametrize(
     "identifiers,tags,error",
     [
+        *(
+            (
+                ("cp311-win_amd64", "cp312-win_amd64"),
+                {first: "py3-none-win_amd64", second: other},
+                "Overlapping target cp31",
+            )
+            for first, second in (("a", "b"), ("b", "a"))
+            for other in ("cp312-cp312-win_amd64", "cp311-abi3-win_amd64")
+        ),
+        (
+            ("cp311-win_amd64",),
+            {"arm": "py3-none-win_arm64", "amd": "py3-none-win_amd64"},
+            "Unexpected",
+        ),
+        (
+            ("cp311-musllinux_x86_64",),
+            {"glibc": "py3-none-manylinux_2_17_x86_64"},
+            "Unexpected",
+        ),
+        (
+            ("cp311-manylinux_x86_64", "cp311-musllinux_x86_64"),
+            {"glibc": "py3-none-manylinux_2_17_x86_64"},
+            "Missing wheel targets: cp311-musllinux_x86_64",
+        ),
+        (("cp311-win_amd64",), {"any": "py3-none-any"}, "Unsupported wheel platform"),
+        (("cp311-win_amd64",), {"py2": "py2.py3-none-win_amd64"}, "Mixed"),
+        (("cp311-win_amd64",), {"cpnone": "cp311-none-win_amd64"}, "Invalid wheel"),
+        (
+            ("cp311-win_amd64",),
+            {"pynone": "py311-none-win_amd64"},
+            "Unsupported CPython interpreter",
+        ),
         (("cp314t-win_amd64",), {"abi3": "cp314-abi3-win_amd64"}, "baseline"),
         (("cp312-win_amd64",), {"abi3": "cp311-abi3-win_amd64"}, "baseline"),
         (
@@ -254,6 +310,27 @@ def test_planned_transaction_freezes_plan_and_retries(tmp_path: Path) -> None:
     remote.writes.clear()
     assert publisher.prepare() == {"already_published": True, "pypi_upload": False}
     publisher.finalize()
+    assert not remote.writes
+
+
+def test_planned_transaction_accepts_one_py3_none_wheel_per_platform(
+    tmp_path: Path,
+) -> None:
+    publisher, remote, _, _ = planned_transaction(tmp_path)
+    stem = "ledfx_senders-" + VERSION
+    wheels = {
+        f"{stem}-py3-none-{tag}.whl"
+        for tag in (
+            "manylinux_2_28_x86_64",
+            "manylinux_2_17_aarch64.manylinux2014_aarch64",
+            "win_amd64",
+            "macosx_10_12_x86_64",
+            "macosx_11_0_arm64",
+        )
+    }
+    shutil.rmtree(publisher.dist)
+    distributions(publisher.dist, names=wheels | {stem + ".tar.gz"})
+    assert publisher.prepare() == {"already_published": False, "pypi_upload": True}
     assert not remote.writes
 
 

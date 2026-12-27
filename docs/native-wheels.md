@@ -60,7 +60,7 @@ uv run --frozen --only-group wheel-build python /path/to/release-ci/plan_entrypo
 
 The printed JSON has `matrix: {"include": […]}` and `wheel-plan: {"schema_version": 1, "source_sha": …, "wheel_targets": "cibuildwheel", "pyproject_sha256": …, "cibuildwheel": …, "targets": […]}`. Generated native plans require both the package kind and full pyproject digest; older plan formats are rejected. Publication checks the digest without running cibuildwheel or a backend. In Actions these are compact single-line step outputs. The `source-sha` action input defaults to `github.sha`; use the tested commit, including the merge commit for PR builds. Keep the same checked-out commit/configuration/lock for planning and builds. The CLI checks that checkout HEAD matches the requested source SHA. No planner or uv installation runs in the privileged publication job.
 
-## ABI3 and repaired tags
+## ABI3, py3-none and repaired tags
 
 For a limited-API project such as pyfastnoiselite, retain the backend's ABI3 configuration and select every supported interpreter, including its baseline:
 
@@ -71,9 +71,13 @@ skip = ["*-win32", "*-manylinux_i686", "*-musllinux_i686"]
 # Existing backend builds cp311-abi3; cibuildwheel tests/reuses it on later CPython.
 ```
 
-A `cp311-abi3` wheel covers selected GIL-enabled CPython 3.11 and later for its family/architecture only. The baseline itself must be selected. It never covers `cp314t` or `cp315t`; those require their own ABI wheels. No second per-version ABI3 table is required. One filename with compressed `manylinux_2_17_x86_64.manylinux2014_x86_64` compatibility tags is one output covering one family/architecture. Linux manylinux and musllinux remain distinct. macOS deployment minima normalize to macOS plus architecture; Windows architectures remain distinct.
+A `cp311-abi3` wheel covers selected GIL-enabled CPython 3.11 and later for its family/architecture only. The baseline itself must be selected. It never covers `cp314t` or `cp315t`; those require their own ABI wheels. No second per-version ABI3 table is required.
 
-Every planned ID must be covered exactly once and every wheel must cover at least one ID. Unknown platform shapes, mixed families/architectures, invalid Python/ABI shapes, and overlapping ABI3/per-interpreter outputs fail. Filename and WHEEL metadata must agree, project/version must match, and all files must be ordinary files. The exact sdist is still required. Explicit GitHub asset names cannot collide with discovered distributions even when distribution attachment is disabled.
+A package that loads a shared library through `ctypes` and has no Python extension builds one wheel for each platform, tagged `py3-none-<platform>`. That wheel covers every selected CPython of its family and architecture, `cp314t` and `cp315t` too. Select every supported interpreter as usual: cibuildwheel builds the wheel for the first one, then reuses and tests it for each later one. The backend must produce the platform tag itself; a `py3-none-any` wheel is still refused in a native plan.
+
+One filename with compressed `manylinux_2_17_x86_64.manylinux2014_x86_64` compatibility tags is one output covering one family/architecture. Linux manylinux and musllinux remain distinct. macOS deployment minima normalize to macOS plus architecture; Windows architectures remain distinct.
+
+Every planned ID must be covered exactly once and every wheel must cover at least one ID. Unknown platform shapes, mixed families/architectures, invalid Python/ABI shapes, and overlapping ABI3, `py3-none` and per-interpreter outputs fail. Filename and WHEEL metadata must agree, project/version must match, and all files must be ordinary files. The exact sdist is still required. Explicit GitHub asset names cannot collide with discovered distributions even when distribution attachment is disabled.
 
 Coverage checks completeness, **not deployment floors**. Cibuildwheel, auditwheel/delocate/delvewheel, ABI auditing and the consumer's native/installed-wheel tests own dependency compatibility and deployment minima. Publication validates tag shape and coverage, then freezes actual filenames and bytes. It does not predict auditwheel aliases or reject a macOS minimum merely for differing from a previous release.
 

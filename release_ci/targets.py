@@ -178,25 +178,33 @@ class WheelPlan:
                     f"Mixed wheel interpreter/ABI/platform: {filename}"
                 )
             py, abi = shapes.pop()
-            minor, threaded = interpreter(py)
-            if threaded or abi not in (py, py + "t", "abi3"):
-                raise PublicationError(f"Invalid wheel interpreter/ABI: {filename}")
             family, arch = platforms.pop()
             candidates = [
                 target
                 for target in self.targets
                 if (target.family, target.arch) == (family, arch)
             ]
-            if abi == "abi3":
-                if not any(t.minor == minor and not t.threaded for t in candidates):
-                    raise PublicationError(f"ABI3 baseline is not selected: {filename}")
-                matches = [t for t in candidates if t.minor >= minor and not t.threaded]
+            if (py, abi) == ("py3", "none"):
+                # A library with no extension: one wheel serves every Python.
+                matches = candidates
             else:
-                matches = [
-                    t
-                    for t in candidates
-                    if (t.minor, t.threaded) == (minor, abi == py + "t")
-                ]
+                minor, threaded = interpreter(py)
+                if threaded or abi not in (py, py + "t", "abi3"):
+                    raise PublicationError(f"Invalid wheel interpreter/ABI: {filename}")
+                if abi == "abi3":
+                    if not any(t.minor == minor and not t.threaded for t in candidates):
+                        raise PublicationError(
+                            f"ABI3 baseline is not selected: {filename}"
+                        )
+                    matches = [
+                        t for t in candidates if t.minor >= minor and not t.threaded
+                    ]
+                else:
+                    matches = [
+                        t
+                        for t in candidates
+                        if (t.minor, t.threaded) == (minor, abi == py + "t")
+                    ]
             if not matches:
                 raise PublicationError(
                     f"Unexpected wheel has no planned target: {filename}"
