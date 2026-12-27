@@ -146,9 +146,9 @@ With [uv](https://docs.astral.sh/uv/) alone:
 
 ```sh
 uv sync --frozen --only-group dev --python 3.12
-uv run --frozen --only-group dev python -m pytest -q     # the tests that CI runs
-uv run --frozen --only-group dev ruff check --fix        # lint
-uv run --frozen --only-group dev ruff format             # format
+uv run --frozen --only-group dev python -m pytest -q       # the tests that CI runs
+uv run --frozen --only-group dev ruff check --fix          # lint
+uv run --frozen --only-group dev ruff format               # format
 uv run --frozen --only-group dev python ci/check_types.py  # strict types
 ```
 
