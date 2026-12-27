@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/LedFx/release-ci/compare/v0.4.4...v0.5.0) (2026-12-27)
+
+
+### Features
+
+* accept one py3-none wheel for each platform ([#46](https://github.com/LedFx/release-ci/issues/46)) ([632b8e6](https://github.com/LedFx/release-ci/commit/632b8e6bc3b091383fd652b816a3a9edf8418b99))
+
 ## [0.4.4](https://github.com/LedFx/release-ci/compare/v0.4.3...v0.4.4) (2026-12-16)
 
 
