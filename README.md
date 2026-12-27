@@ -152,6 +152,8 @@ uv run --frozen --only-group dev ruff format               # format
 uv run --frozen --only-group dev python ci/check_types.py  # strict types
 ```
 
+The tests use every core. To stop at a `breakpoint()`, or to see output as it comes, add `-n 0`.
+
 CI runs the other checks (actionlint, zizmor, ...).
 
 To run all of them yourself, install [mise](https://mise.jdx.dev). It provides uv and the other tools, in the versions that CI uses:
