@@ -54,3 +54,18 @@ jobs:
         env:
           OUTCOME: ${{ steps.denied.outcome }}
         run: test "$OUTCOME" = failure
+  # The one CI check that the rules of main require. A new job goes into needs.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [quality, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fail unless every job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e 'all(.[]; .result == "success")' <<< "$NEEDS"
