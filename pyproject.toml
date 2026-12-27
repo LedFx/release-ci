@@ -9,6 +9,7 @@ license = "GPL-3.0-or-later"
 [dependency-groups]
 dev = [
     "pytest>=8,<10",
+    "pytest-xdist>=3.8,<4",
     # hk's ruff steps run this one, from uv.lock.
     "ruff==0.17.6",
     "pyrefly==1.5.2",
@@ -35,3 +36,4 @@ extend-select = ["ANN"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = ["-n", "auto"]
