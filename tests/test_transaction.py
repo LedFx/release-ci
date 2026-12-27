@@ -37,11 +37,15 @@ VERSION = "0.3.0"
 
 
 def distributions(
-    directory: Path, version: str = VERSION, *, pure: bool = False
+    directory: Path,
+    version: str = VERSION,
+    *,
+    pure: bool = False,
+    names: set[str] | None = None,
 ) -> None:
     directory.mkdir()
     metadata = f"Metadata-Version: 2.4\nName: ledfx-senders\nVersion: {version}\n"
-    names = (
+    names = names or (
         {f"ledfx_senders-{version}-py3-none-any.whl", f"ledfx_senders-{version}.tar.gz"}
         if pure
         else expected_names(version)
