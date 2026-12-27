@@ -1,0 +1,22 @@
+amends "hk:/git/github.com/LedFx/.github@40b4482e7427546a9646de5610f90c3120373cf9/hk/base.pkl"
+
+// The Python that uv takes for the steps. With different ones they would replace
+// .venv under each other, since they run at the same time.
+env {
+  ["UV_PYTHON"] = "3.12"
+}
+
+steps {
+  // Other repositories copy the example, so it has to pass too.
+  ["actionlint"] {
+    glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml", "examples/planned-wheels/ci.yml")
+  }
+  // Strict types for all maintained Python and stubs.
+  ["pyrefly"] {
+    types = List("python")
+    check = new Command {
+      argv =
+        List("uv", "run", "--frozen", "--only-group", "dev", "--python", "3.12", "python", "ci/check_types.py")
+    }
+  }
+}

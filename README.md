@@ -140,7 +140,32 @@ Inspect the failed job and retained snapshot/bundles. Fix a configuration prereq
 
 ## Development
 
-Publication runtime is standard-library Python; uv manages development tools and the consumer's unprivileged planner/build group. `uv sync --frozen --only-group dev --python 3.12`, `uv run --frozen --only-group dev python -m pytest -q`, and `uv run --frozen --only-group dev prek run --all-files` run the required checks. All maintained Python and stubs are included in strict Pyrefly with explicit Any rejected, plus Ruff annotation rules. Regression sentinels ensure future files cannot escape these gates. CI tests Python 3.11–3.15 with fake network/registry transports and checks the actual composite's unauthorized-call rejection. Tests never publish a release.
+Publication runtime is standard-library Python; uv manages the Python tools and the consumer's unprivileged planner/build group. All maintained Python and stubs are included in strict Pyrefly with explicit Any rejected, plus Ruff annotation rules. Regression sentinels ensure future files cannot escape these gates. CI tests Python 3.11–3.15 with fake network/registry transports and checks the actual composite's unauthorized-call rejection. Tests never publish a release.
+
+With [uv](https://docs.astral.sh/uv/) alone:
+
+```sh
+uv sync --frozen --only-group dev --python 3.12
+uv run --frozen --only-group dev python -m pytest -q       # the tests that CI runs
+uv run --frozen --only-group dev ruff check --fix          # lint
+uv run --frozen --only-group dev ruff format               # format
+uv run --frozen --only-group dev python ci/check_types.py  # strict types
+```
+
+CI runs the other checks (actionlint, zizmor, ...).
+
+To run all of them yourself, install [mise](https://mise.jdx.dev). It provides uv and the other tools, in the versions that CI uses:
+
+```sh
+mise install
+mise run setup                           # the same uv sync as above
+mise run check                           # ruff, Pyrefly, actionlint, zizmor, ...
+mise run fix                             # repairs what can be repaired
+mise run test                            # the same pytest as above
+mise exec -- hk install --mise           # optional: git checks each commit
+```
+
+The checks run in [hk](https://hk.jdx.dev), which has no build for Intel Macs. There, `check` and `fix` don't work: use the uv commands, and leave the other checks to CI. Most of the checks come from [LedFx/.github](https://github.com/LedFx/.github#checks); `hk.pkl` names its commit and adds what only this repository needs.
 
 The repository's own release-please manages `version.txt`, package metadata/lock and changelog; it does not publish a PyPI package. Release automation uses the existing scoped LedFx App. Consumer build systems, matrices, runtime dependencies and notification jobs remain outside this repository.
 

@@ -9,11 +9,8 @@ license = "GPL-3.0-or-later"
 [dependency-groups]
 dev = [
     "pytest>=8,<10",
+    # hk's ruff steps run this one, from uv.lock.
     "ruff==0.17.6",
-    "actionlint-py==1.7.12.25",
-    "shellcheck-py==0.11.0.1",
-    "zizmor==1.32.0",
-    "prek>=0.5.3",
     "pyrefly==1.5.2",
     "cibuildwheel==4.3.5",
 ]
