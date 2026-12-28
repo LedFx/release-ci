@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/LedFx/release-ci/compare/v0.5.0...v0.6.0) (2026-12-28)
+
+
+### Features
+
+* **version-scope:** answer in the merge queue ([#55](https://github.com/LedFx/release-ci/issues/55)) ([2b562c8](https://github.com/LedFx/release-ci/commit/2b562c8e93647b3db2d7bfd2db1d2c03d3b172aa))
+
+
+### Bug Fixes
+
+* **version-scope:** answer on pull requests, and only for the project's own version ([#57](https://github.com/LedFx/release-ci/issues/57)) ([4068c18](https://github.com/LedFx/release-ci/commit/4068c18b9f842b6480a60c599653e5993e4d9b15))
+
 ## [0.5.0](https://github.com/LedFx/release-ci/compare/v0.4.4...v0.5.0) (2026-12-27)
 
 
