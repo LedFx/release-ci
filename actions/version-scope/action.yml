@@ -1,34 +1,38 @@
 name: Detect version-only change
 description: >-
   True when the whole diff is release metadata (changelog, manifest, the
-  package's own version declarations) that cannot alter built artifacts.
-  Renovate dependency and lock bumps leave foreign anchors or lines and
-  still report false. Any ambiguity fails open: unknown history, unreadable
-  diffs and empty diffs all report false, so the full matrix runs.
+  project's own version) and leaves code, dependencies and build settings
+  alone. A new version must be in every declared file. A pull request is
+  compared from its merge base with origin/main, so check out the full
+  history. Dependency and lock bumps, added, removed or renamed files and any
+  other change report false. Any ambiguity fails open: unknown history,
+  unreadable files and empty diffs all report false, so the full matrix runs.
 inputs:
   package-name:
-    description: Distribution name used as the version-table anchor
+    description: Distribution name, to find its own version in TOML and lock files
     required: true
   versioned-manifests:
     description: >-
-      Newline-separated manifests whose diffs must touch only version lines
-      (e.g. pyproject.toml, uv.lock, native/Cargo.toml)
+      Newline-separated files that declare the version. TOML and lock files may
+      change the project's own version only (e.g. pyproject.toml, uv.lock,
+      native/Cargo.toml); others a bare version, a line that release-please
+      marks or __version__
     required: true
   prose-files:
     description: >-
-      Optional extra release-prose paths that are always artifact-neutral
-      (the changelog and .release-please-manifest.json are included already)
+      Optional extra release-prose paths that may change in any way
+      (the changelog is included already)
     required: false
     default: ""
   simple-version-files:
     description: >-
-      Optional whole-file version literals (e.g. version.txt, src/pkg/__init__.py)
-      that are artifact-neutral when they appear with no other files
+      Optional further files that declare the version, under the same rules
+      (e.g. version.txt, src/pkg/__init__.py)
     required: false
     default: ""
 outputs:
   version-only:
-    description: "true when the diff is artifact-neutral release metadata"
+    description: "true when the diff is release metadata only, else false"
     value: ${{ steps.scope.outputs.version-only }}
 runs:
   using: composite
@@ -46,10 +50,11 @@ runs:
         BEFORE: ${{ github.event.before }}
       run: |
         case "$EVENT" in
-          pull_request) base="origin/main...HEAD" ;;
+          # By its full name: a tag or a branch may be called origin/main too.
+          pull_request) base="refs/remotes/origin/main...HEAD" ;;
           # Against main, not merge_group.base_sha: that is the entry ahead, and
           # the queue can merge this one together with all those ahead of it.
-          merge_group) base="origin/main" ;;
+          merge_group) base="refs/remotes/origin/main" ;;
           push)
             if [[ "$REF" == refs/tags/* ]]; then exit 0; fi
             # Compare the whole push, not its last commit: a rebase merge can
@@ -63,5 +68,5 @@ runs:
         esac
         export SCOPE_BASE="$base"
         # Actions execute in the consumer's workspace; the detector lives here.
-        export PYTHONPATH="$ACTION_ROOT${PYTHONPATH:+:$PYTHONPATH}"
-        python3 "$ACTION_ROOT/actions/version-scope/entrypoint.py"
+        # -I: a pull request may set PYTHONPATH for its job.
+        python3 -I "$ACTION_ROOT/actions/version-scope/entrypoint.py"
