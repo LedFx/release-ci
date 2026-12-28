@@ -1,8 +1,10 @@
 name: CI
 on:
   pull_request:
+  # An entry of main's merge queue. The queue runs everything on the commit that
+  # then becomes main, so a push to main has nothing left to test.
+  merge_group:
   push:
-    branches: [main]
     tags: ['v*']
   # A fault in an action can become known without a commit here.
   schedule:

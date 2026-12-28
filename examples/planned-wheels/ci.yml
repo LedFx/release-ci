@@ -9,6 +9,7 @@ name: CI
 
 on:
   pull_request:
+  merge_group: # an entry of main's merge queue
   push:
     branches: [main]
     tags: ["v*"]

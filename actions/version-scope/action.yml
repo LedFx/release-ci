@@ -47,6 +47,9 @@ runs:
       run: |
         case "$EVENT" in
           pull_request) base="origin/main...HEAD" ;;
+          # Against main, not merge_group.base_sha: that is the entry ahead, and
+          # the queue can merge this one together with all those ahead of it.
+          merge_group) base="origin/main" ;;
           push)
             if [[ "$REF" == refs/tags/* ]]; then exit 0; fi
             # Compare the whole push, not its last commit: a rebase merge can

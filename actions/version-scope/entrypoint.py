@@ -43,7 +43,8 @@ def main() -> int:
     base = os.environ.get("SCOPE_BASE", "")
     if not base:
         print(
-            "version-scope runs only on pull_request and branch pushes", file=sys.stderr
+            "version-scope runs only on pull_request, merge_group and branch pushes",
+            file=sys.stderr,
         )
         return 0  # unset means the action chose to always build
     result = version_only_change(

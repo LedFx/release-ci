@@ -169,6 +169,8 @@ mise exec -- hk install --mise           # optional: git checks each commit
 
 The checks run in [hk](https://hk.jdx.dev), which has no build for Intel Macs. There, `check` and `fix` don't work: use the uv commands, and leave the other checks to CI. Most of the checks come from [LedFx/.github](https://github.com/LedFx/.github#checks); `hk.pkl` names its commit and adds what only this repository needs.
 
+Pull requests go into `main` through GitHub's [merge queue](https://github.com/LedFx/.github/blob/main/docs/merge-queue.md): **Merge when ready** (or `gh pr merge`) queues one, and it merges once the checks pass on top of `main` and the pull requests ahead of it.
+
 The repository's own release-please manages `version.txt`, package metadata/lock and changelog; it does not publish a PyPI package. Release automation uses the existing scoped LedFx App. Consumer build systems, matrices, runtime dependencies and notification jobs remain outside this repository.
 
 Derived from LedFx and ledfx-senders contributors' release tooling. GPL-3.0-or-later; see [LICENSE](LICENSE) and [NOTICE](NOTICE). This does not change any consumer's license.
