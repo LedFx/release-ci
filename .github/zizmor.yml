@@ -1,4 +1,19 @@
+# Any finding fails the check (`mise run check`). An exception is one rule for one
+# file, with its reason.
 rules:
+  self-repository:
+    # ci.yml tests the action with `./`. actionlint 1.7.12 doesn't know `$/` yet:
+    # https://github.com/rhysd/actionlint/issues/711
+    # This also takes in the example of the same name, which has no `./`.
+    ignore:
+      - ci.yml
+  unpinned-uses:
+    config:
+      policies:
+        "*": hash-pin
+        # The example has a placeholder for the commit, which whoever copies it fills
+        # in. This holds for every file; the workflows here use `./`.
+        LedFx/release-ci/*: any
   secrets-outside-env:
     # App credentials manage this repository's release PR/tag, not packages.
     # pr-title.yml mints a token for pull request comments only.

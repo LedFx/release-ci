@@ -1,4 +1,4 @@
-amends "hk:/git/github.com/LedFx/.github@40b4482e7427546a9646de5610f90c3120373cf9/hk/base.pkl"
+amends "hk:/git/github.com/LedFx/.github@837e0ca47825300cbad8c1bf6a15e634fa450e33/hk/base.pkl"
 
 // The Python that uv takes for the steps. With different ones they would replace
 // .venv under each other, since they run at the same time.
@@ -10,6 +10,12 @@ steps {
   // Other repositories copy the example, so it has to pass too.
   ["actionlint"] {
     glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml", "examples/planned-wheels/ci.yml")
+  }
+  ["zizmor"] {
+    glob =
+      Regex(
+        #"(^|/)(\.github/(workflows/[^/]+|dependabot)|action|\.pre-commit-(config|hooks)|examples/planned-wheels/ci)\.ya?ml$"#,
+      )
   }
   // Strict types for all maintained Python and stubs.
   ["pyrefly"] {
