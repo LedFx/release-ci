@@ -6,6 +6,9 @@ import os
 import sys
 from pathlib import Path
 
+# The action's own root, by hand: -I leaves the job's PYTHONPATH out.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 from release_ci.version_scope import version_only_change
 
 
