@@ -78,7 +78,7 @@ Pure package sequence in the caller job (native callers additionally pass the sa
     mkdir pypi-dist
     cp -- dist/* pypi-dist/
 - if: steps.upload.outputs.pypi_upload == 'true'
-  uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+  uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
   with:
     packages-dir: pypi-dist/
     skip-existing: true # Only after matching remote SHA-256 checks.
